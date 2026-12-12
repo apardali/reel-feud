@@ -31,7 +31,7 @@ const buzzIn = () => { tone(740, .12, "square", .12); tone(988, .25, "square", .
 /* ---------- screens ---------- */
 const SCREENS = ["setup", "lobby", "game", "fm", "end", "join", "phone"];
 let view = "setup";
-function show(id) { view = id; SCREENS.forEach(s => $(s).classList.toggle("hide", s != id)); document.querySelectorAll(".tvonly").forEach(e => e.classList.toggle("hide", id == "join" || id == "phone")); broadcast() }
+function show(id) { view = id; document.body.dataset.view = id; SCREENS.forEach(s => $(s).classList.toggle("hide", s != id)); document.querySelectorAll(".tvonly").forEach(e => e.classList.toggle("hide", id == "join" || id == "phone")); broadcast() }
 $("fsBtn").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) } catch (e) { } };
 
 /* ---------- setup ---------- */

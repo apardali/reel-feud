@@ -9,27 +9,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-view="setup">
 <div class="wrap">
 <header>
-  <div class="logo">
-    <svg class="reel" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#fff"/><circle cx="22" cy="22" r="4" fill="#1638c9"/><g fill="#1638c9"><circle cx="22" cy="10" r="5"/><circle cx="22" cy="34" r="5"/><circle cx="10" cy="22" r="5"/><circle cx="34" cy="22" r="5"/></g></svg>
-    <h1>Reel <span>Feud</span></h1>
-  </div>
+  <h1 style="margin:0"><img class="logo" src="img/logo.jpg" alt="Reel Feud" width="900" height="437"></h1>
   <button class="alt tvonly" id="fsBtn">Full screen</button>
 </header>
 
 <!-- Home / setup (TV) -->
 <section id="setup">
   <div class="hero">
+    <img class="poster" src="img/poster.jpg" alt="Reel Feud poster: a marquee sign over a game-show stage with two team podiums and a host" width="900" height="1200">
     <h2>We surveyed 100 people…</h2>
     <p>Two teams, pop culture surveys, and one question: can you guess what everyone else said? Buzz in on your phone, clear the board before three strikes, steal the bank, then take on Fast Money.</p>
-    <div class="demo" aria-hidden="true">
-      <div>The Office <b>40</b></div><div class="h">5</div>
-      <div>Parks and Rec <b>18</b></div><div class="h">6</div>
-      <div class="h">3</div><div class="h">7</div>
-      <div class="h">4</div><div class="h">8</div>
-    </div>
     <button class="go" id="toJoin">Join a game on this phone</button>
     <p class="note">Survey answers are simulated for this game.</p>
   </div>
@@ -49,12 +41,12 @@
 
 <!-- Lobby (TV) -->
 <section id="lobby" class="hide">
-  <div class="lobbyL">
+  <div class="lobbyL marquee"><div class="in">
     <p class="lead">Join on your phone</p>
     <p class="site" id="siteUrl"></p>
     <div class="code" id="roomCode">----</div>
     <div class="qrwrap"><div class="qr" id="joinQR" aria-label="QR code to join"></div><div class="qrcap">Scan to join</div></div>
-  </div>
+  </div></div>
   <div class="lobbyR">
     <div class="rosters">
       <div class="roster"><h3 id="rnA"></h3><div id="rlA" class="plist"></div></div>
@@ -77,7 +69,7 @@
     <div class="team" id="teamB"><div class="n" id="nB"></div><div class="big" id="sB">0</div></div>
   </div>
   <div class="qbox"><div class="qmeta" id="qmeta"></div><h2 id="qtext"></h2></div>
-  <div class="board" id="board"></div>
+  <div class="marquee"><div class="board" id="board"></div></div>
   <div class="strikes" id="strikes"></div>
   <div class="host">
     <div class="msg" id="msg"></div>
@@ -95,12 +87,13 @@
   <div class="fmq" id="fmq"></div>
   <form class="guess" id="fmform"><input id="fmin" placeholder="Player answer…" autocomplete="off" aria-label="Fast Money answer"><button>Lock it in</button></form>
   <div class="ctrls" id="fmctrls"></div>
-  <div class="fmgrid"><div class="fmcol"><h3 id="fmh1">Player 1</h3><div id="fm1"></div></div><div class="fmcol"><h3 id="fmh2">Player 2</h3><div id="fm2"></div></div></div>
+  <div class="marquee"><div class="fmgrid"><div class="fmcol"><h3 id="fmh1">Player 1</h3><div id="fm1"></div></div><div class="fmcol"><h3 id="fmh2">Player 2</h3><div id="fm2"></div></div></div></div>
   <div class="fmtotal" id="fmtotal">0</div>
 </section>
 
 <!-- End (TV) -->
 <section id="end" class="hide">
+  <img class="logo" src="img/logo.jpg" alt="" width="900" height="437">
   <h2 id="endT"></h2>
   <p id="endP"></p>
   <div class="ctrls" id="endCtrls"></div>
