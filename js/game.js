@@ -399,6 +399,7 @@ function stateFor(k) {
 /* ---------- phone controller ---------- */
 let P = null;
 $("toJoin").onclick = () => { show("join"); try { $("jname").value = localStorage.getItem("reelfeud-name") || "" } catch (e) { } $("jname").focus() };
+$("joinTop").onclick = () => $("toJoin").click();
 $("joinBack").onclick = () => show("setup");
 $("jcode").oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, "") };
 $("joinForm").onsubmit = e => {

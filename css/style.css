@@ -2,7 +2,9 @@
 :root{color-scheme:dark;--night:#140d2e;--plum:#2a1957;--stage:#3a2270;--crimson:#c41e32;--crimson-d:#7a0f1d;--gold:#f5b72e;--gold-l:#ffe28a;--cream:#f7ecd3;--sign:#1e3a86;--ink:#fff;--soft:#d9cdf5;--red:#ff3b30}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--night)}
-#fsBtn{margin-left:auto}
+.topbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.topbtns .red{display:none}
+[data-view=setup] .topbtns .red{display:inline-block}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;
   background:
     radial-gradient(40% 55% at 8% -5%,rgba(255,226,138,.28),transparent 70%),
@@ -49,7 +51,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 
 /* setup */
 #setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:820px){#setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){#setup{grid-template-columns:minmax(0,1fr)}#setup .panel{order:-1}.poster{max-width:420px;margin:0 auto}}
 .hero{display:grid;gap:14px}
 .poster{display:block;width:100%;height:auto;border-radius:18px}
 .hero h2{font-size:clamp(28px,3.6vw,42px);color:var(--gold-l);text-shadow:0 3px 0 var(--crimson-d)}
