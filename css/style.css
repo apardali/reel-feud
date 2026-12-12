@@ -46,8 +46,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .logo{display:block;height:clamp(64px,9vw,96px);width:auto;-webkit-mask-image:radial-gradient(75% 70% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(75% 70% at 50% 50%,#000 60%,transparent 100%)}
 [data-view=setup] header h1{display:none}
 [data-view=end] header h1{visibility:hidden}
-[data-view=game] header,[data-view=fm] header{padding-block:0 8px}
-[data-view=game] .logo,[data-view=fm] .logo{height:clamp(50px,6vw,70px)}
+
+
 
 /* setup */
 #setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -163,3 +163,69 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .pform{display:grid;gap:10px}
 .pform input{font-size:20px;min-height:56px}
 .pform .row button{flex:1;min-height:56px}
+
+/* ---------- TV fit: on landscape screens the lobby, board and Fast Money fill exactly one screen ---------- */
+@media (min-width:700px) and (min-aspect-ratio:4/3){
+  [data-view=lobby] .wrap,[data-view=game] .wrap,[data-view=fm] .wrap{height:100vh;height:100dvh;max-width:none;display:flex;flex-direction:column;padding:2.2vh 3vw 2.4vh;overflow:hidden}
+  [data-view=lobby] header,[data-view=game] header,[data-view=fm] header{padding:0 0 1.2vh;flex:none}
+  [data-view=lobby] .logo,[data-view=game] .logo,[data-view=fm] .logo{height:9vh}
+  [data-view=game] .topbtns button,[data-view=fm] .topbtns button,[data-view=lobby] .topbtns button{min-height:5vh;font-size:max(13px,1.8vh);padding:0 1.4vw}
+
+  /* board */
+  #game{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.6vh;position:relative}
+  #game>*{flex:none}
+  .score{gap:1.2vw}
+  .team,.bank{padding:.8vh 1.2vw;border-radius:2vh}
+  .team .n{font-size:max(14px,2.4vh)}
+  .team .big{font-size:6.4vh}
+  .bank .big{font-size:7vh}
+  .bank small{font-size:max(12px,1.7vh)}
+  .qmeta{font-size:max(12px,1.9vh)}
+  .qbox h2{font-size:clamp(20px,4.8vh,64px);margin-top:.3vh}
+  #game>.marquee{flex:1 1 0;min-height:0;display:flex;padding:1.4vh}
+  #game .board{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:1.4vh 1.2vw;padding:1.8vh 1.6vw}
+  .tile{height:auto;min-height:0}
+  .front span{font-size:4vh}
+  .back{font-size:clamp(14px,3.6vh,48px);padding:0 .8vw 0 1.6vw}
+  .back b{font-size:3.6vh}
+  .strikes{position:absolute;left:0;right:0;top:50%;transform:translateY(-10%);z-index:4;pointer-events:none;min-height:0;gap:2vw}
+  .x{font-size:12vh;text-shadow:0 .6vh 0 #7a0d07,0 0 3vh rgba(0,0,0,.6)}
+  .host{display:flex;flex-wrap:wrap;align-items:center;gap:1vh 1.2vw;padding:1.2vh 1.4vw}
+  .host .msg{flex:1 1 34%;text-align:left;font-size:clamp(14px,2.4vh,30px)}
+  .host .clock{flex:none;font-size:4vh}
+  .host .guess{flex:1 1 26%}
+  .host .ctrls{flex:0 1 auto;justify-content:flex-end}
+  .host input,.host button{min-height:5.4vh;font-size:clamp(14px,2vh,26px)}
+
+  /* Fast Money */
+  #fm{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.2vh}
+  #fm>*{flex:none}
+  #fm h2{font-size:6vh}
+  #fm .msg{font-size:2.6vh}
+  #fm .clock{font-size:5vh;line-height:1}
+  .fmq{font-size:3.4vh}
+  #fm input,#fm button{min-height:5.4vh;font-size:clamp(14px,2.2vh,28px)}
+  #fm>.marquee{flex:1 1 0;min-height:0;display:flex;padding:1.4vh}
+  .fmgrid{flex:1;min-height:0;padding:1.6vh 1.4vw;gap:1.2vw}
+  .fmcol{display:grid;grid-template-rows:auto repeat(5,minmax(0,1fr));gap:1vh;min-height:0}
+  .fmcol h3{margin:0;font-size:2.6vh}
+  .fmrow{margin:0;min-height:0;padding:0 1vw;font-size:clamp(13px,2.8vh,38px)}
+  .fmrow b{font-size:2.8vh}
+  .fmtotal{font-size:7vh;line-height:1}
+
+  /* lobby */
+  #lobby{flex:1;min-height:0;align-items:stretch;gap:2.4vw}
+  .lobbyL{display:flex;padding:1.4vh}
+  .lobbyL .in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;padding:2vh 1.6vw}
+  .lead{font-size:3.2vh}
+  .site{font-size:2.2vh;margin:0}
+  .code{font-size:15vh;margin:.4vh 0}
+  .qr{width:min(30vh,24vw);padding:1vh}
+  .qrcap{font-size:2vh}
+  .lobbyR{align-content:center;gap:2.4vh}
+  .roster{min-height:24vh;padding:2vh 1.4vw}
+  .roster h3{font-size:3.2vh}
+  .chip{font-size:2.2vh;padding:.6vh 1.2vw}
+  .lobbyR .msg{font-size:2.6vh}
+  .lobbyR button{min-height:6vh;font-size:clamp(14px,2.4vh,30px)}
+}

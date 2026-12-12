@@ -29,10 +29,75 @@ const blip = () => tone(660, .08, "square", .05);
 const buzzIn = () => { tone(740, .12, "square", .12); tone(988, .25, "square", .1, .1) };
 
 /* ---------- screens ---------- */
+
 const SCREENS = ["setup", "lobby", "game", "fm", "end", "join", "phone"];
 let view = "setup";
-function show(id) { view = id; document.body.dataset.view = id; SCREENS.forEach(s => $(s).classList.toggle("hide", s != id)); document.querySelectorAll(".tvonly").forEach(e => e.classList.toggle("hide", id == "join" || id == "phone")); broadcast() }
+function show(id) { view = id; document.body.dataset.view = id; if (typeof Music !== "undefined") { if (["setup", "lobby", "end"].includes(id)) Music.play(); else Music.stop() } SCREENS.forEach(s => $(s).classList.toggle("hide", s != id)); document.querySelectorAll(".tvonly").forEach(e => e.classList.toggle("hide", id == "join" || id == "phone")); broadcast() }
 $("fsBtn").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) } catch (e) { } };
+
+/* ---------- music (TV): an original brassy game-show theme, synthesized live ---------- */
+const Music = (() => {
+  let on = true; try { on = localStorage.getItem("reelfeud-music") !== "0" } catch (e) { }
+  let ctx = null, out = null, timer = null, step = 0, nextT = 0, playing = false;
+  const BPM = 128, S16 = 60 / BPM / 4;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  // Bb – Gm – Eb – F, one bar each (16 sixteenths)
+  const CH = [[58, 62, 65], [55, 58, 62], [51, 55, 58], [53, 57, 60]], BASS = [34, 31, 39, 41];
+  const MEL = [
+    [70, 0, 70, 72, 74, 0, 77, 0, 74, 0, 72, 0, 70, 0, 0, 0],
+    [67, 0, 70, 0, 74, 0, 72, 70, 72, 0, 0, 0, 74, 0, 0, 0],
+    [75, 0, 75, 74, 72, 0, 70, 0, 72, 0, 74, 0, 75, 0, 77, 0],
+    [77, 0, 0, 75, 74, 0, 72, 0, 74, 0, 0, 0, 0, 0, 0, 0]];
+  const STAB = [0, 6, 10];
+  function init() {
+    if (ctx) return true;
+    try { ctx = ac = ac || new AudioContext(); out = ctx.createGain(); out.gain.value = .22; const comp = ctx.createDynamicsCompressor(); out.connect(comp).connect(ctx.destination); return true } catch (e) { return false }
+  }
+  function brass(m, t, d, v = .5, bright = 2600) {
+    const g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 2;
+    f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(bright, t + .04); f.frequency.exponentialRampToValueAtTime(900, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.setValueAtTime(v * .8, t + d * .7); g.gain.exponentialRampToValueAtTime(.001, t + d + .08);
+    f.connect(g).connect(out);
+    [-7, 7].forEach(det => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + d + .1) });
+  }
+  function bass(m, t, d) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = hz(m); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d) }
+  let noiseBuf = null;
+  function noise(t, d, v, hp) {
+    if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate); const a = noiseBuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1 }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = hp;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + d);
+  }
+  function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(out); o.start(t); o.stop(t + .2) }
+  function tick() {
+    while (nextT < ctx.currentTime + .15) {
+      const bar = (step >> 4) % 4, s = step % 16, t = nextT;
+      if (STAB.includes(s)) CH[bar].forEach(m => brass(m, t, S16 * (s == 0 ? 3 : 2), .16, 2000));
+      const n = MEL[bar][s]; if (n) { let len = 1; while (s + len < 16 && !MEL[bar][s + len] && len < 4) len++; brass(n, t, S16 * len * .95, .32, 3200) }
+      if (s % 4 == 0) bass(BASS[bar] + (s % 8 ? 12 : 0), t, S16 * 3);
+      if (s == 0 || s == 8 || s == 10) kick(t);
+      if (s == 4 || s == 12) noise(t, .16, .35, 1500);
+      if (s % 2 == 0) noise(t, .04, .12, 7000);
+      step++; nextT += S16;
+    }
+  }
+  function play() { if (!on || playing || !init()) return; try { ctx.resume() } catch (e) { } playing = true; step = 0; nextT = ctx.currentTime + .05; out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(.22, ctx.currentTime); timer = setInterval(tick, 25); tick() }
+  function stop() { if (!playing) return; playing = false; clearInterval(timer); timer = null; try { const t = ctx.currentTime; out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + .4); setTimeout(() => { if (!playing) out.gain.value = .22 }, 500) } catch (e) { } }
+  // round-start sting: quick run up into a held chord
+  function sting() {
+    if (!on || !init()) return; try { ctx.resume() } catch (e) { }
+    try { out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(.22, ctx.currentTime) } catch (e) { }
+    const t = ctx.currentTime + .03;[58, 62, 65, 70].forEach((m, i) => brass(m, t + i * .09, .09, .3, 3000));
+    [58, 62, 65, 70].forEach(m => brass(m, t + .38, .7, .2, 2600)); kick(t + .38); noise(t + .38, .5, .25, 4000);
+  }
+  function set(v) { on = v; try { localStorage.setItem("reelfeud-music", v ? "1" : "0") } catch (e) { } if (!v) stop(); else if (["setup", "lobby", "end"].includes(view)) play(); label() }
+  function label() { const b = $("musicBtn"); if (b) { b.textContent = on ? "♪ Music on" : "♪ Music off"; b.setAttribute("aria-pressed", on) } }
+  return { play, stop, sting, set, label, get on() { return on } };
+})();
+$("musicBtn").onclick = () => Music.set(!Music.on);
+Music.label();
+// Browsers only allow sound after a tap or click, so the theme starts on the first one.
+document.addEventListener("pointerdown", () => { if (["setup", "lobby", "end"].includes(view)) Music.play() });
+document.addEventListener("keydown", () => { if (["setup", "lobby", "end"].includes(view)) Music.play() });
 
 /* ---------- setup ---------- */
 const DIFF = { Easy: { x: 4, t: 0, note: "Four strikes per round, no clock." }, Medium: { x: 3, t: 0, note: "Classic rules: three strikes and you're out." }, Hard: { x: 3, t: 15, note: "Three strikes and a 15-second clock on every guess." } };
@@ -171,7 +236,7 @@ function nextRound() {
   $("board").innerHTML = Array.from({ length: 8 }, (_, i) => i < R.a.length
     ? `<div class="tile" data-i="${i}" role="button" tabindex="0" aria-label="Answer ${i + 1}"><div class="flip"><div class="face front"><span>${i + 1}</span></div><div class="face back"><span>${esc(R.a[i].t)}</span><b>${R.a[i].p * MULT[S.ri]}</b></div></div></div>`
     : `<div class="tile empty"><div class="flip"><div class="face front"></div></div></div>`).join("");
-  setPhase("faceoff");
+  Music.sting(); setPhase("faceoff");
 }
 function render() {
   const P = S.phase, t = S.teams, c = S.ctl, ph = phones(), nm = k => k ? pname(k) : "";
